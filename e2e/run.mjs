@@ -11,8 +11,9 @@ import { createReporter, launchBrowser, startServer } from './lib.mjs';
 import * as wakeLock from './wake-lock.mjs';
 import * as finDeSortie from './fin-de-sortie.mjs';
 import * as suiviDeTrace from './suivi-de-trace.mjs';
+import * as assistantMaison from './assistant-maison.mjs';
 
-const checks = [wakeLock, finDeSortie, suiviDeTrace];
+const checks = [wakeLock, finDeSortie, suiviDeTrace, assistantMaison];
 const server = await startServer();
 const failed = [];
 

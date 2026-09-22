@@ -1,21 +1,33 @@
 # Vtt.app
 
-Application web de circuits VTT : enregistrer une sortie, suivre une trace
-existante, créer un circuit. Distance, vitesse et dénivelé sont calculés à
-partir du signal GPS du téléphone.
+Deux applications web indépendantes, dans un même dépôt parce qu'elles
+partagent leurs fondations (jetons de couleur, composants d'interface, maintien
+de l'écran, chaîne de construction et de publication). Chacune s'installe et se
+met à jour séparément sur un téléphone.
 
-Elle fonctionne hors connexion une fois installée, et ne transmet aucune donnée :
-les sorties restent dans le navigateur de l'appareil.
+**Vtt.app** — circuits VTT : enregistrer une sortie, suivre une trace existante,
+créer un circuit. Distance, vitesse et dénivelé sont calculés à partir du signal
+GPS du téléphone. Elle fonctionne hors connexion une fois installée, et ne
+transmet aucune donnée : les sorties restent dans le navigateur de l'appareil.
+
+**Maison** — assistant vocal familial pour Home Assistant : parler ou appuyer
+sur une tuile pour piloter la maison, depuis n'importe quel téléphone ou
+tablette. Voir [« Maison »](#maison--assistant-vocal-pour-home-assistant) plus
+bas.
 
 ## Démarrer
 
 ```bash
 npm install
 npm run dev        # développement
-npm test           # 95 tests unitaires sur le moteur de calcul
+npm test           # 153 tests unitaires (moteur de calcul et assistant)
 npm run build      # bundle de production dans dist/
-npm run test:e2e   # maintien de l'écran, dans un vrai navigateur
+npm run test:e2e   # dans un vrai navigateur : écran maintenu, fin de sortie,
+                   # suivi de trace, envoi d'une commande à Home Assistant
 ```
+
+En développement, l'application VTT est servie sur `/` et l'assistant vocal sur
+`/maison/`.
 
 **Cible : Android.** Voir « Installer sur Android » ci-dessous.
 
@@ -242,6 +254,152 @@ gratuits** (BRouter, OpenTopoData), sans garantie de disponibilité ni de débit
 L'application retombe toujours sur un comportement dégradé annoncé, jamais sur
 une valeur inventée.
 
+## Maison — assistant vocal pour Home Assistant
+
+Adresse publiée : **https://lambo8374.github.io/Vtt.app/maison/**
+
+Dire « allume la lumière du salon » depuis le téléphone de n'importe qui dans la
+maison, ou appuyer sur une tuile quand la voix ne passe pas. Trois onglets :
+**Parler**, **Raccourcis**, **Réglages**.
+
+### Ce qu'elle n'invente pas
+
+La phrase dictée est envoyée telle quelle à l'agent conversationnel de Home
+Assistant (`POST /api/conversation/process`). C'est lui qui reconnaît la
+commande, connaît les pièces, les alias et les appareils exposés.
+
+L'alternative — analyser les phrases dans le navigateur et appeler les services
+directement — reviendrait à tenir ici un second inventaire de la maison, qui
+divergerait du premier dès la première ampoule ajoutée. Rien dans cette
+application ne connaît le nom d'une seule de vos entités, y compris les
+raccourcis, qui ne sont que des phrases.
+
+### Ce qu'elle apporte par rapport à Assist
+
+**Posez-vous la question avant d'installer quoi que ce soit.** Home Assistant
+embarque déjà Assist, accessible par le micro du tableau de bord et par
+l'application mobile officielle. Si cela vous suffit, cette application ne vous
+apportera rien — et l'application officielle fera mieux qu'elle sur la
+notification, l'arrière-plan et les capteurs du téléphone.
+
+Elle a été faite pour trois situations qu'Assist couvre mal :
+
+- **Une tablette murale en écoute permanente.** Mode mains libres avec mot de
+  réveil, écran maintenu allumé, écoute relancée automatiquement. Assist dans un
+  navigateur demande un appui à chaque phrase.
+- **Une interface réduite à ce qui sert.** Un tableau de bord Home Assistant
+  complet est une mauvaise interface pour un enfant ou pour quelqu'un qui veut
+  juste éteindre le couloir.
+- **Des tuiles d'une phrase.** Quatre gros boutons battent la voix dans une
+  pièce bruyante, et fonctionnent sur un téléphone dont le micro est refusé.
+
+Elle ne remplace pas Assist : elle s'en sert.
+
+### Installation
+
+Deux chemins. Le premier évite deux problèmes de configuration au lieu de les
+résoudre — c'est celui à préférer.
+
+**Depuis Home Assistant** *(recommandé)*. Construire (`npm run build`), copier
+`dist/maison/` et `dist/assets/` dans le dossier `www/` de la configuration de
+Home Assistant, puis ouvrir `https://<votre-ha>/local/maison/`. L'application est
+alors servie par Home Assistant lui-même : même origine, donc ni CORS à
+autoriser, ni contenu mixte possible.
+
+**Depuis GitHub Pages.** Ouvrir l'adresse publiée, saisir l'adresse de Home
+Assistant dans les réglages. Deux conditions :
+
+1. **Home Assistant doit être joignable en HTTPS** (Nabu Casa, ou un reverse
+   proxy avec un certificat valide). Une page en HTTPS ne peut pas appeler une
+   adresse en `http://192.168.x.x` : le navigateur bloque la requête. Le champ
+   d'adresse refuse la saisie plutôt que de laisser découvrir le blocage plus
+   tard.
+2. **L'origine doit être autorisée** dans `configuration.yaml`, suivi d'un
+   redémarrage :
+
+```yaml
+http:
+  cors_allowed_origins:
+    - https://lambo8374.github.io
+```
+
+Dans les deux cas, les appareils à piloter doivent être **exposés à
+l'assistant** (`Paramètres` → `Modules complémentaires et assistants` →
+`Assistants` → `Exposer`). Une entité non exposée fait répondre « je ne trouve
+pas cet appareil » — l'application le distingue d'une phrase incomprise et
+affiche la marche à suivre.
+
+### Connexion : un compte par personne, pas un jeton partagé
+
+La connexion passe par le flux OAuth2 de Home Assistant, le même que
+l'application mobile officielle : chacun s'identifie avec **son** compte, garde
+**ses** droits, et un téléphone perdu se révoque depuis Home Assistant sans
+toucher aux autres appareils. Le jeton d'accès est renouvelé automatiquement.
+
+Un jeton de longue durée reste possible, pour une tablette murale qui doit
+repartir seule après une coupure. C'est le moins bon des deux : il porte les
+droits du compte qui l'a créé, souvent administrateur, et ne peut pas être
+limité à un appareil. Si vous l'utilisez, créez-lui un compte Home Assistant
+dédié **non administrateur** et n'exposez à l'assistant que ce que la tablette
+doit piloter.
+
+### Ce qui sort de la maison
+
+**La transcription de la voix n'est pas locale.** Elle est faite par le
+navigateur : sur Chrome, l'audio part vers les serveurs de Google. C'est le
+fonctionnement de la reconnaissance vocale du navigateur, et rien dans cette
+application ne peut y changer quoi que ce soit — c'est dit dans les réglages
+plutôt que caché ici. Seul le texte obtenu est transmis, à votre Home Assistant
+uniquement.
+
+Pour une chaîne entièrement locale, il faut la chaîne vocale de Home Assistant
+(Whisper et Piper) avec un boîtier dédié ou un satellite ESPHome. Cette
+application ne remplace pas ce matériel.
+
+### Mode mains libres
+
+L'écoute permanente n'est pas une case à cocher mais une boucle de relance : le
+moteur de reconnaissance s'arrête de lui-même après quelques secondes de
+silence, y compris en mode continu. La relance est donc automatique, avec deux
+garde-fous.
+
+- **L'assistant ne s'écoute pas parler.** L'écoute est gelée pendant la lecture
+  de la réponse, faute de quoi la réponse serait transcrite et renvoyée comme
+  une nouvelle commande.
+- **Un micro refusé n'entraîne pas une boucle infinie.** Les erreurs
+  irrattrapables arrêtent l'écoute et s'affichent ; les erreurs réseau sont
+  réessayées cinq fois, en espaçant, puis abandonnent en le disant.
+
+Une phrase sans le mot de réveil est ignorée sans laisser de trace : ce qui se
+dit dans la pièce ne part pas vers Home Assistant. Dire le mot de réveil seul
+ouvre une fenêtre de huit secondes pendant laquelle la phrase suivante est prise
+pour la commande.
+
+L'écran est maintenu allumé en mains libres, par le même module que
+l'enregistrement d'une sortie VTT (`src/hooks/useWakeLock.ts`), et son état réel
+est affiché.
+
+### Limites connues
+
+**Firefox ne sait pas transcrire la voix.** L'API de reconnaissance vocale du
+navigateur n'y est pas implémentée. L'application le dit et la saisie écrite
+reste utilisable ; pour la voix, il faut Chrome, Edge ou Safari.
+
+**La reconnaissance comprend mal les jeunes enfants.** Les modèles sont
+entraînés sur des voix adultes. C'est la raison d'être des raccourcis, et non
+un repli de second ordre.
+
+**Le mot de réveil est détecté dans le navigateur, pas par un vrai détecteur.**
+Le moteur transcrit en continu puis le texte est comparé : cela consomme de la
+batterie et suppose l'application au premier plan. Une tablette sur secteur s'en
+accommode ; un téléphone dans une poche, non. Un vrai mot de réveil suppose un
+satellite vocal.
+
+**Rien n'est restreint côté application.** Masquer un réglage dans l'interface
+n'empêche personne d'appeler l'API avec le même jeton. Ce qu'un appareil peut
+piloter se décide dans Home Assistant — droits du compte et entités exposées —
+jamais ici.
+
 ## Organisation
 
 ```
@@ -258,8 +416,22 @@ src/core/       moteur de calcul, sans React ni DOM, entièrement testé
 src/hooks/      géolocalisation, maintien de l'écran, enregistrement
 src/components/ carte, profil altimétrique, tuiles de mesures
 src/screens/    Rouler, Créer, Mes traces, détail d'une sortie
-tests/          95 tests, témoins des méthodes naïves inclus
-e2e/            maintien de l'écran, vérifié dans un vrai navigateur
+
+src/maison/     assistant vocal Home Assistant, application indépendante
+  core/         logique pure et testée, sans React ni DOM
+    url.ts      adresse de Home Assistant, contenu mixte, diagnostic CORS
+    auth.ts     flux OAuth2, jetons, renouvellement
+    ha.ts       client REST, agent conversationnel, services
+    reponse.ts  lecture des réponses de l'agent
+    phrase.ts   mot de réveil, normalisation des phrases dictées
+    reglages.ts, raccourcis.ts  réglages de l'appareil
+  hooks/        reconnaissance vocale, synthèse, session Home Assistant
+  ecrans/       Parler, Raccourcis, Réglages
+
+tests/          153 tests, témoins des méthodes naïves inclus
+e2e/            dans un vrai navigateur : maintien de l'écran, fin de sortie,
+                suivi de trace, commande envoyée à Home Assistant
+scripts/        génération des icônes de l'assistant (lancé à la main)
 ```
 
 Les mesures sont en unités SI dans tout le moteur (mètres, m/s, millisecondes).

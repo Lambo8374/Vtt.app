@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Application de circuits VTT : suivi de trace, creation de circuit, metriques km / vitesse / denivele",
+  "description": "Deux applications web : circuits VTT (suivi de trace, metriques km / vitesse / denivele) et assistant vocal familial pour Home Assistant",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Maison">
+  <rect width="512" height="512" rx="112" fill="#1b9a73"/>
+  <!-- Maison pleine : un trait fin disparaitrait a la taille d'une icone. -->
+  <path d="M256 92 L444 252 L68 252 Z" fill="#ffffff"/>
+  <path d="M116 252 H396 V396 A24 24 0 0 1 372 420 H140 A24 24 0 0 1 116 396 Z" fill="#ffffff"/>
+  <!-- Barres creusees dans la facade : la voix, sans ajouter de couleur. -->
+  <rect x="168" y="308" width="36" height="56" rx="18" fill="#1b9a73"/>
+  <rect x="238" y="282" width="36" height="108" rx="18" fill="#1b9a73"/>
+  <rect x="308" y="298" width="36" height="76" rx="18" fill="#1b9a73"/>
+</svg>

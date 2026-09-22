@@ -1,0 +1,190 @@
+/* Assistant vocal : styles propres a l'application « Maison ».
+   Les jetons de couleur, les boutons, les panneaux et la barre d'onglets sont
+   ceux de `src/styles.css` — les deux applications du depot restent visuellement
+   de la meme famille, et un seul jeu de couleurs est a tenir a jour. */
+
+.maison-entete {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  /* Encoche des telephones recents. */
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+.maison-fil {
+  padding: 12px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- Fil de conversation ---- */
+
+.bulle {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  box-shadow: var(--shadow);
+}
+
+.bulle--moi {
+  align-self: flex-end;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bulle--assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+/* Un echec n'est pas signale par la couleur seule : la bulle porte aussi le
+   texte d'aide qui dit quoi faire. */
+.bulle--probleme {
+  border-left: 4px solid var(--warning);
+}
+
+.bulle--partiel {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.bulle__texte {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.bulle__aide {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* ---- Barre de commande ---- */
+
+.maison-commande {
+  border-top: 1px solid var(--border);
+  background: var(--surface-1);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.maison-commande form {
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+/* Le bouton du micro est la cible principale : il doit rester atteignable au
+   pouce, d'une main, sur un grand telephone. */
+.micro {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.micro:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.micro--actif {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  animation: micro-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes micro-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 73, 72, 0.45); }
+  50% { box-shadow: 0 0 0 14px rgba(227, 73, 72, 0); }
+}
+
+/* L'animation signale l'ecoute ; le libelle du badge la dit aussi, pour qui
+   desactive les animations. */
+@media (prefers-reduced-motion: reduce) {
+  .micro--actif { animation: none; }
+}
+
+.maison-mains-libres { width: 100%; }
+
+/* ---- Raccourcis ---- */
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+
+.tuile-enveloppe { display: flex; flex-direction: column; gap: 6px; }
+
+.tuile {
+  width: 100%;
+  min-height: 108px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  box-shadow: var(--shadow);
+}
+
+.tuile:active { transform: translateY(1px); }
+.tuile:disabled { opacity: 0.5; cursor: not-allowed; }
+.tuile__icone { font-size: 32px; line-height: 1; }
+.tuile__libelle { font-size: 14px; font-weight: 600; text-align: center; }
+.tuile-actions { display: flex; gap: 6px; }
+.tuile-actions .btn { flex: 1; }
+
+/* ---- Reglages ---- */
+
+.repliable {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.repliable > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  /* Cible tactile : un `summary` nu se rate une fois sur deux. */
+  padding: 8px 0;
+}
+
+.extrait {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.champ--erreur { color: var(--danger); }
+.champ--alerte { color: var(--warning); }

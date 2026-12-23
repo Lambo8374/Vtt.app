@@ -1,0 +1,3 @@
+# Sur un disque chiffré, l'image de démarrage contient la clé : elle ne doit
+# être lisible que par l'administrateur.
+UMASK=0077

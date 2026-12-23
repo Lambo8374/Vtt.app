@@ -1,0 +1,6 @@
+nom = "Noyau récent"
+description = "Pour un PC sorti depuis moins d'un an dont le Wi-Fi ou l'écran est mal géré"
+categorie = "Matériel"
+
+[paquets]
+retroportages = ["linux-image-amd64"]

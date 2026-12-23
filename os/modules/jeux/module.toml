@@ -1,0 +1,8 @@
+nom = "Jeux"
+description = "Steam et Heroic (Epic, GOG), avec Proton pour les jeux Windows"
+categorie = "Loisirs"
+requiert = ["flatpak"]
+
+[paquets]
+debian = ["gamemode", "mangohud"]
+flatpak = ["com.valvesoftware.Steam", "com.heroicgameslauncher.hgl"]

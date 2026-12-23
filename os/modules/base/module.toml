@@ -1,0 +1,28 @@
+nom = "Base du système"
+description = "Noyau, démarrage, réseau et mises à jour de sécurité"
+categorie = "Système"
+protege = true
+
+[paquets]
+debian = [
+  # Démarrage. Les versions signées permettent de garder Secure Boot actif.
+  "linux-image-amd64", "initramfs-tools", "systemd-sysv", "grub-efi-amd64",
+  "grub-efi-amd64-signed", "shim-signed", "grub-pc-bin", "efibootmgr",
+  "os-prober", "plymouth", "plymouth-themes",
+  # Session et droits
+  "dbus", "polkitd", "pkexec", "sudo", "apparmor", "locales", "console-setup",
+  "keyboard-configuration", "libpam-systemd",
+  # Réseau
+  "network-manager", "wpasupplicant", "wireless-regdb", "iproute2",
+  "iputils-ping", "ca-certificates", "curl", "systemd-timesyncd",
+  # Disques, y compris ceux partagés avec Windows
+  "btrfs-progs", "dosfstools", "e2fsprogs", "ntfs-3g", "exfatprogs",
+  "cryptsetup", "cryptsetup-initramfs", "udisks2",
+  # Entretien
+  "unattended-upgrades", "zstd", "systemd-zram-generator", "git",
+  # Dépannage en ligne de commande
+  "bash-completion", "less", "nano", "man-db", "pciutils", "usbutils", "mokutil",
+]
+
+[services]
+activer = ["NetworkManager.service", "systemd-timesyncd.service"]

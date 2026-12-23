@@ -1,0 +1,8 @@
+nom = "Bureautique"
+description = "LibreOffice en français, compatible Word, Excel et PowerPoint"
+categorie = "Travail"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["libreoffice", "libreoffice-l10n-fr", "libreoffice-help-fr", "hyphen-fr", "mythes-fr",
+          "fonts-crosextra-carlito", "fonts-crosextra-caladea", "thunderbird", "thunderbird-l10n-fr"]

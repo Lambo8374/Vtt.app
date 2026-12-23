@@ -1,0 +1,71 @@
+# Fabrique l'image ISO de Socle (dossier os/). Indépendant de l'application VTT.
+#
+# L'image se télécharge en bas de la page de l'exécution, rubrique « Artifacts »,
+# pendant 14 jours. Pousser une étiquette « os-v1.0 » la publie durablement.
+name: Image Socle
+
+on:
+  push:
+    branches: ['**']
+    tags: ['os-v*']
+    paths: ['os/**', '.github/workflows/os-iso.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: os-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Construire et démarrer l'image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends mmdebstrap debian-archive-keyring \
+            xorriso squashfs-tools mtools dosfstools qemu-system-x86 ovmf
+
+      - name: Construction
+        run: sudo TRAVAIL=/mnt/socle ./os/construire.sh
+
+      # Une image qui n'atteint pas le bureau n'est jamais proposée au téléchargement.
+      - name: Démarrage en UEFI avec Secure Boot
+        run: sudo python3 os/tests/essai_demarrage.py os/sortie/*.iso --uefi --capture uefi.png
+
+      - name: Démarrage en BIOS
+        run: sudo python3 os/tests/essai_demarrage.py os/sortie/*.iso --bios --capture bios.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: '*.png'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: socle-iso
+          path: os/sortie/*.iso*
+          retention-days: 14
+          compression-level: 0
+
+  publication:
+    name: Publier la version
+    if: startsWith(github.ref, 'refs/tags/os-v')
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: socle-iso
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Socle ${GITHUB_REF_NAME#os-v}" --generate-notes ./*.iso*
+        env:
+          GH_TOKEN: ${{ github.token }}

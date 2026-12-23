@@ -1,0 +1,9 @@
+nom = "Pare-feu"
+description = "Bloque les connexions entrantes, avec réglages dans la configuration du système"
+categorie = "Sécurité"
+
+[paquets]
+debian = ["firewalld", "firewall-config"]
+
+[services]
+activer = ["firewalld.service"]

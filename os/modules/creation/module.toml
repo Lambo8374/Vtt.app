@@ -1,0 +1,7 @@
+nom = "Création"
+description = "Photo, dessin, montage vidéo et audio : GIMP, Inkscape, Krita, Kdenlive, Audacity"
+categorie = "Création"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["gimp", "inkscape", "krita", "kdenlive", "audacity", "obs-studio"]

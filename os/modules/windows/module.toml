@@ -1,0 +1,8 @@
+nom = "Logiciels Windows"
+description = "Lance une partie des programmes .exe grâce à Wine. Pas tous : à tester au cas par cas"
+categorie = "Compatibilité"
+requiert = ["bureau"]
+
+[paquets]
+architectures = ["i386"]
+debian = ["wine", "wine64", "wine32:i386", "winetricks", "q4wine"]

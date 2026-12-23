@@ -1,0 +1,7 @@
+nom = "Firefox"
+description = "Navigateur web, en français, mis à jour par Debian"
+categorie = "Internet"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["firefox-esr", "firefox-esr-l10n-fr"]

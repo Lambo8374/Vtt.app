@@ -1,0 +1,7 @@
+nom = "Développement"
+description = "Compilateurs, Python, Node.js, Git et éditeur Kate"
+categorie = "Travail"
+
+[paquets]
+debian = ["build-essential", "git", "gdb", "cmake", "python3-venv", "python3-pip", "nodejs", "npm",
+          "kate", "shellcheck", "jq", "ripgrep"]

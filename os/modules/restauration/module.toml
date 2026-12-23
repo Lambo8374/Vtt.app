@@ -1,0 +1,6 @@
+nom = "Points de restauration"
+description = "Instantané du système avant chaque changement, comme sous Windows"
+categorie = "Système"
+
+[paquets]
+debian = ["timeshift"]

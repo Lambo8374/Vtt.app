@@ -1,0 +1,7 @@
+nom = "Pilote NVIDIA officiel"
+description = "Pour les cartes GeForce récentes. Inutile, voire gênant, sans carte NVIDIA"
+categorie = "Matériel"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["linux-headers-amd64", "nvidia-driver", "firmware-misc-nonfree"]

@@ -1,0 +1,11 @@
+nom = "Bureau Xfce"
+description = "Bureau léger, pour les PC anciens ou avec peu de mémoire"
+categorie = "Bureau"
+requiert = ["base"]
+fournit = ["bureau"]
+
+[paquets]
+debian = ["xfce4", "xfce4-terminal", "xfce4-whiskermenu-plugin", "xfce4-pulseaudio-plugin",
+          "xfce4-power-manager", "xfce4-screenshooter", "network-manager-gnome", "thunar-archive-plugin",
+          "mousepad", "ristretto", "blueman", "pipewire-audio", "greybird-gtk-theme",
+          "elementary-xfce-icon-theme", "xdg-desktop-portal-gtk", "mate-polkit"]

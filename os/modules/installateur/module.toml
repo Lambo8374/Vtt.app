@@ -1,0 +1,9 @@
+nom = "Essai et installation"
+description = "Démarrage depuis la clé USB et installateur graphique. Se retire tout seul du PC installé"
+categorie = "Système"
+requiert = ["bureau"]
+cache = true
+
+[paquets]
+debian = ["live-boot", "live-boot-initramfs-tools", "live-config", "live-config-systemd", "user-setup",
+          "calamares", "squashfs-tools", "rsync", "xauth", "x11-xserver-utils"]

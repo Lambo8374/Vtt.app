@@ -1,0 +1,6 @@
+nom = "Conteneurs"
+description = "Podman et Distrobox : faire tourner d'autres Linux dans une fenêtre"
+categorie = "Travail"
+
+[paquets]
+debian = ["podman", "podman-docker", "podman-compose", "distrobox", "uidmap", "passt"]

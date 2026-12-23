@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Accueil Socle
+Exec=/usr/bin/socle-centre --accueil
+Icon=socle
+NoDisplay=true

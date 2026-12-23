@@ -1,0 +1,5 @@
+#!/bin/sh
+# L'installateur tourne en administrateur : il lui faut l'accès à l'écran.
+xhost +si:localuser:root >/dev/null
+sudo -E env QT_QPA_PLATFORM=xcb calamares
+xhost -si:localuser:root >/dev/null

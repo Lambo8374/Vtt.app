@@ -1,0 +1,7 @@
+nom = "Applications Flathub"
+description = "Ouvre le catalogue Flathub (Spotify, Discord, Signal...) dans Discover"
+categorie = "Système"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["flatpak", "plasma-discover-backend-flatpak", "xdg-desktop-portal-gtk"]

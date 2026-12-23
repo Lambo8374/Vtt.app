@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -IB
+import sys
+
+sys.path.insert(0, "/usr/lib/socle")
+
+from socle.cli import principal  # noqa: E402
+
+sys.exit(principal())

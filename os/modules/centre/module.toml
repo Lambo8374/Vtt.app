@@ -1,0 +1,7 @@
+nom = "Centre Socle"
+description = "La fenêtre pour ajouter et retirer des modules sans ligne de commande"
+categorie = "Système"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["python3-pyqt6"]

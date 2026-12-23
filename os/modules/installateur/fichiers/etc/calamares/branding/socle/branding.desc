@@ -1,0 +1,31 @@
+componentName: socle
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: "Socle"
+  shortProductName: "Socle"
+  version: "1.0"
+  shortVersion: "1.0"
+  versionedName: "Socle 1.0"
+  shortVersionedName: "Socle 1.0"
+  bootloaderEntryName: "Socle"
+
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "logo.png"
+
+style:
+  SidebarBackground: "#16303f"
+  SidebarText: "#e8e2d2"
+  SidebarTextCurrent: "#16303f"
+  SidebarBackgroundCurrent: "#f0a35c"
+
+slideshow: "attente.qml"
+slideshowAPI: 2

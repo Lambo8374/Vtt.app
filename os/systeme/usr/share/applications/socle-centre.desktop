@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Centre Socle
+Comment=Ajouter ou retirer des modules
+Exec=/usr/bin/socle-centre
+TryExec=/usr/bin/socle-centre
+Icon=socle
+Categories=System;Settings;
+Keywords=module;logiciel;installer;application;

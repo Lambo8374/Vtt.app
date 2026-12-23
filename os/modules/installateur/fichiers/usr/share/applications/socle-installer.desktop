@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Installer Socle sur ce PC
+Exec=/usr/bin/socle-installer
+Icon=socle
+Categories=System;

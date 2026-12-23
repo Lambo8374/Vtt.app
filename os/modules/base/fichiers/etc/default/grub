@@ -1,0 +1,10 @@
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=3
+# Garder « Debian » en premier mot : les mises à jour de GRUB s'en servent pour trouver
+# le dossier de démarrage /boot/efi/EFI/debian, dont le chemin est figé dans la
+# version signée pour Secure Boot.
+GRUB_DISTRIBUTOR="Debian Socle"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+# Fait apparaître Windows dans le menu quand il est présent sur le disque.
+GRUB_DISABLE_OS_PROBER=false

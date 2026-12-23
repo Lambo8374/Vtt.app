@@ -1,0 +1,14 @@
+nom = "Machines virtuelles"
+description = "Faire tourner un vrai Windows ou un autre système dans une fenêtre"
+categorie = "Travail"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["virt-manager", "qemu-system-x86", "qemu-utils", "libvirt-daemon-system", "ovmf", "swtpm-tools",
+          "dnsmasq-base", "virtiofsd"]
+
+[services]
+activer = ["libvirtd.service"]
+
+[utilisateurs]
+groupes = ["libvirt", "kvm"]

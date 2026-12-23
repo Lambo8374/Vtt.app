@@ -1,0 +1,8 @@
+nom = "Impression et numérisation"
+description = "Imprimantes et scanners, avec détection automatique sur le réseau"
+categorie = "Matériel"
+requiert = ["bureau"]
+
+[paquets]
+debian = ["cups", "cups-client", "cups-browsed", "ipp-usb", "avahi-daemon", "libnss-mdns", "printer-driver-gutenprint",
+          "hplip", "system-config-printer", "sane-airscan", "skanlite", "print-manager"]

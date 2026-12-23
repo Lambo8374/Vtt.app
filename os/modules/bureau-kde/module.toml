@@ -1,0 +1,27 @@
+nom = "Bureau KDE Plasma"
+description = "Barre des tâches, menu et fenêtres : les repères de Windows, entièrement réglables"
+categorie = "Bureau"
+requiert = ["base"]
+fournit = ["bureau"]
+
+[paquets]
+debian = [
+  "plasma-desktop", "plasma-workspace", "sddm", "sddm-theme-breeze", "kwin-wayland",
+  "plasma-nm", "plasma-pa", "powerdevil", "power-profiles-daemon", "bluedevil",
+  "kscreen", "kde-config-gtk-style", "kde-config-sddm", "breeze-gtk-theme",
+  "xdg-desktop-portal-kde", "polkit-kde-agent-1", "plasma-systemmonitor",
+  "plasma-discover", "kwalletmanager", "libpam-kwallet5", "kinfocenter",
+  "pipewire-audio", "gstreamer1.0-plugins-good", "gstreamer1.0-libav",
+  "dolphin", "dolphin-plugins", "kio-extras", "ffmpegthumbs", "kdegraphics-thumbnailers",
+  "konsole", "kwrite", "ark", "okular", "gwenview", "kde-spectacle", "kcalc",
+  "partitionmanager", "haruna",
+  "fonts-noto-core", "fonts-noto-cjk", "fonts-noto-color-emoji", "fonts-liberation",
+  "hunspell-fr", "xwayland", "qt6-wayland",
+]
+# 700 Mo de polices rares, de compilateurs et de reconnaissance vocale que
+# Debian ajoute par défaut.
+exclure = ["fonts-noto", "fonts-noto-extra", "fonts-noto-ui-extra", "fonts-noto-cjk-extra",
+           "dpkg-dev", "build-essential", "pocketsphinx-en-us", "cryfs"]
+
+[services]
+activer = ["sddm.service"]

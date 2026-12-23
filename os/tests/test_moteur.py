@@ -14,7 +14,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "systeme/usr/lib/socle"))
 
-from socle.machine import Machine  # noqa: E402
+from socle.machine import Machine, version_stable  # noqa: E402
 from socle.modele import Erreur, lire_module  # noqa: E402
 from socle.moteur import LOCAUX, OFFICIELS, TIERS, Moteur  # noqa: E402
 
@@ -56,6 +56,9 @@ class FausseMachine(Machine):
 
     def revenir_a_stable(self, noms):
         self.recents -= set(noms)
+
+    def noyau_actif(self):
+        return "7.3.4-amd64"
 
     def tous_paquets(self):
         return set(self.presents)
@@ -375,6 +378,45 @@ class AjoutRetrait(Base):
         m.retirer(["noyau"])
         self.assertEqual(self.machine.recents, set())
         self.assertIn("linux-image-amd64", self.machine.presents)
+
+    def test_version_stable_garde_les_corrections_de_securite(self):
+        ligne = " linux-image-amd64 | {} | https://deb.debian.org/{} amd64 Packages\n"
+        self.assertEqual(version_stable(
+            ligne.format("7.3.4-1~bpo13+1", "debian trixie-backports/main")
+            + ligne.format("6.12.122-1", "debian-security trixie-security/main")
+            + ligne.format("6.12.117-1", "debian trixie/main")), "6.12.122-1")
+        self.assertIsNone(version_stable(""))
+
+    def test_depot_des_retroportages_part_avec_le_dernier_module(self):
+        depot = self.machine.racine / "etc/apt/sources.list.d/retroportages.sources"
+        for nom in ("a", "b"):
+            self.module(nom, f'[paquets]\nretroportages = ["paquet-{nom}"]')
+        m = self.moteur()
+        m.ajouter(["a", "b"])
+        m.retirer(["a"])
+        self.assertTrue(depot.exists())
+        m.retirer(["b"])
+        self.assertFalse(depot.exists())
+
+    def test_depot_des_retroportages_de_l_utilisateur_reste(self):
+        depot = self.machine.racine / "etc/apt/sources.list.d/retroportages.sources"
+        depot.parent.mkdir(parents=True, exist_ok=True)
+        depot.write_text("Types: deb\n")
+        self.module("a", '[paquets]\nretroportages = ["paquet"]')
+        m = self.moteur()
+        m.ajouter(["a"])
+        m.retirer(["a"])
+        self.assertTrue(depot.exists())
+
+    def test_noyau_en_marche_conserve(self):
+        self.module("noyau", '[paquets]\nretroportages = ["linux-image-amd64"]')
+        self.machine.amene = {"linux-image-amd64": ["linux-image-7.3.4-amd64", "outil"]}
+        m = self.moteur()
+        m.ajouter(["noyau"])
+        self.assertIn("linux-image-7.3.4-amd64", self.machine.presents)
+        m.retirer(["noyau"])
+        self.assertIn("linux-image-7.3.4-amd64", self.machine.presents)
+        self.assertNotIn("outil", self.machine.presents)
 
     def test_echec_reprend_aussi_les_dependances(self):
         self.module("a", 'requiert = ["b", "c"]\n' + paquets("absent"))

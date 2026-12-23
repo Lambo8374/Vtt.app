@@ -19,6 +19,17 @@ APT = ["apt-get", "-q", "-y", "-o", "DPkg::Lock::Timeout=300",
        "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
 
 
+def version_stable(madison: str) -> str | None:
+    """Première version hors rétroportages ; apt-cache les liste de la plus haute
+    à la plus basse : « nom | version | dépôt suite/composant arch Packages »."""
+    for ligne in madison.splitlines():
+        champs = [c.strip() for c in ligne.split("|")]
+        if len(champs) == 3 and "-backports" not in champs[2] \
+                and champs[2].endswith("Packages"):
+            return champs[1]
+    return None
+
+
 class Machine:
     def __init__(self, racine: str | Path = "/", construction: bool = False):
         self.racine = Path(racine)
@@ -80,8 +91,15 @@ class Machine:
         return dict(l.split(" ", 1) for l in r.stdout.splitlines() if not l.endswith(" "))
 
     def revenir_a_stable(self, noms) -> None:
-        self.executer(*APT, "install", "--allow-downgrades",
-                      *(f"{n}/{self.nom_de_code()}" for n in noms))
+        """Remet la version qu'apt aurait choisie sans les rétroportages : la plus
+        haute, corrections de sécurité comprises (« paquet/trixie » les oublierait)."""
+        voulus = []
+        for n in noms:
+            stable = version_stable(self.lire("apt-cache", "madison", n))
+            if not stable:
+                raise Erreur(f"Aucune version stable de {n} n'est disponible.")
+            voulus.append(f"{n}={stable}")
+        self.executer(*APT, "install", "--allow-downgrades", *voulus)
 
     def simuler_retrait(self, noms, orphelins=True) -> list[str]:
         """Paquets qui partiraient. `orphelins` : y compris ceux devenus inutiles."""
@@ -102,6 +120,9 @@ class Machine:
 
     def mettre_a_jour(self) -> None:
         self.executer(*APT, "full-upgrade")
+
+    def noyau_actif(self) -> str:
+        return os.uname().release
 
     def architectures(self) -> set[str]:
         return set(self.lire("dpkg", "--print-foreign-architectures").split())

@@ -23,6 +23,8 @@ SAUVEGARDES = "/var/lib/socle/sauvegardes"
 # proprement même si son catalogue a changé ou disparu entre-temps.
 COPIES = "/var/lib/socle/installes"
 VERROU = "/run/socle.lock"
+RETROPORTAGES = "/etc/apt/sources.list.d/retroportages.sources"
+MARQUE = "# Posé par Socle, retiré avec le dernier module qui en a besoin."
 
 
 def _somme(p: Path) -> str:
@@ -213,11 +215,11 @@ class Moteur:
             fiche["entraines"] += sorted(self.m.tous_paquets() - avant - set(nouveaux))
 
     def _activer_retroportages(self) -> bool:
-        p = self.m.chemin("/etc/apt/sources.list.d/retroportages.sources")
+        p = self.m.chemin(RETROPORTAGES)
         if p.exists():
             return False
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("Types: deb\nURIs: https://deb.debian.org/debian\n"
+        p.write_text(f"{MARQUE}\nTypes: deb\nURIs: https://deb.debian.org/debian\n"
                      f"Suites: {self.m.nom_de_code()}-backports\n"
                      "Components: main contrib non-free non-free-firmware\n"
                      "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg\n")
@@ -402,11 +404,20 @@ class Moteur:
                     not any(p.endswith(f":{arch}") for p in self.m.tous_paquets()):
                 tenter(self.m.retirer_architecture, arch)
         self._retirer_depots(fiche)
+        if not any(a.retroportages for a in autres.values()):
+            p = self.m.chemin(RETROPORTAGES)
+            # Sans la marque, le dépôt vient de l'utilisateur : on n'y touche pas.
+            if p.exists() and p.read_text().startswith(MARQUE):
+                p.unlink()
 
     def _retirer_restes(self, fiche: dict, voulus: set[str]) -> None:
         """apt garde un paquet dès qu'un autre le « suggère ». On retire ceux que
         le module avait amenés, sauf s'ils sont devenus nécessaires ailleurs."""
         restes = set(fiche["entraines"]) & self.m.tous_paquets()
+        # Le noyau en marche reste jusqu'au redémarrage : sans lui, une clé USB
+        # branchée d'ici là ne serait plus reconnue. apt le retirera ensuite.
+        actif = f"-{self.m.noyau_actif()}"
+        restes = {p for p in restes if not p.endswith(actif)}
         if restes:
             restes -= self.m.paquets_manuels() | voulus
         while restes:

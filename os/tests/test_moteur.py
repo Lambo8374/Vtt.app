@@ -28,6 +28,7 @@ class FausseMachine(Machine):
         self.manuels = {"bash"}
         self.casse = set()            # paquets dont l'installation échoue
         self.entraine = {}            # paquet -> paquets emportés avec lui
+        self.amene = {}               # paquet -> dépendances installées avec lui
         self.actifs, self.apps, self.journal = set(), set(), []
         self.arch = set()
 
@@ -45,13 +46,19 @@ class FausseMachine(Machine):
         for n in noms:
             if n in self.casse:
                 raise Erreur(f"paquet {n} introuvable")
-            self.presents.add(n)
+            self.presents |= {n, *self.amene.get(n, ())}
             self.manuels.add(n)
 
-    def simuler_retrait(self, noms):
+    def tous_paquets(self):
+        return set(self.presents)
+
+    def retirer_architecture(self, arch):
+        self.arch.discard(arch)
+
+    def simuler_retrait(self, noms, orphelins=True):
         return [x for n in noms for x in (n, *self.entraine.get(n, ()))]
 
-    def retirer(self, noms):
+    def retirer(self, noms, orphelins=True):
         partis = set(self.simuler_retrait(noms))
         self.presents -= partis
         self.manuels -= partis
@@ -242,6 +249,31 @@ class AjoutRetrait(Base):
         self.assertEqual(self.machine.presents, {"bash", "git"})
         m.retirer(["b"])
         self.assertEqual(self.machine.presents, {"bash"})
+
+    def test_dependances_retirees_sauf_si_devenues_utiles(self):
+        self.module("m", paquets("pare-feu"))
+        self.machine.amene = {"pare-feu": ["iptables", "nftables", "python-x"]}
+        m = self.moteur()
+        m.ajouter(["m"])
+        # Depuis : python-x sert à un logiciel de l'utilisateur, qui a aussi
+        # choisi lui-même nftables.
+        self.machine.presents.add("monlogiciel")
+        self.machine.entraine = {"python-x": ["monlogiciel"]}
+        self.machine.manuels |= {"nftables", "monlogiciel"}
+        m.retirer(["m"])
+        self.assertEqual(self.machine.presents, {"bash", "monlogiciel", "python-x", "nftables"})
+
+    def test_architecture_retiree_avec_le_dernier_module(self):
+        for i in ("a", "b"):
+            self.module(i, '[paquets]\narchitectures = ["i386"]')
+        m = self.moteur()
+        m.ajouter(["a"])
+        m.ajouter(["b"])
+        m.retirer(["a"])
+        self.assertEqual(self.machine.arch, {"i386"})
+        self.machine.presents.add("libc6:i386")
+        m.retirer(["b"])
+        self.assertEqual(self.machine.arch, {"i386"})   # encore utilisée ailleurs
 
     def test_echec_annule_tout(self):
         (self.tmp / "etc/motd").write_text("original")

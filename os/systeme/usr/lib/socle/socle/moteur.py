@@ -37,7 +37,7 @@ def _existe(p: Path) -> bool:
 def _fiche(m: Module, explicite: bool) -> dict:
     return {"origine": m.origine, "explicite": explicite, "empreinte": m.empreinte(),
             "date": datetime.now().isoformat(timespec="seconds"), "paquets": [],
-            "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [],
+            "entraines": [], "architectures": [], "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [],
             "services": [], "groupes": []}
 
 
@@ -154,6 +154,7 @@ class Moteur:
         for arch in m.architectures:
             if arch not in self.m.architectures():
                 self.m.ajouter_architecture(arch)
+                fiche["architectures"].append(arch)
                 actualiser = True
         for d in m.depots:
             fiche["depots"].append(self._poser_depot(m, d))
@@ -167,8 +168,12 @@ class Moteur:
                             (m.retroportages, self._suite_retroportages(m))):
             manquants = [p for p in noms if p not in self.m.paquets_installes(noms)]
             if manquants:
+                avant = self.m.tous_paquets()
                 fiche["paquets"] += manquants
-                self.m.installer(manquants, suite, m.exclure)
+                try:
+                    self.m.installer(manquants, suite, m.exclure)
+                finally:
+                    fiche["entraines"] += sorted(self.m.tous_paquets() - avant - set(manquants))
 
         self._poser_fichiers(m, fiche)
 
@@ -368,7 +373,35 @@ class Moteur:
         partent = [p for p in partent if p in self.m.paquets_installes(partent)]
         if partent:
             tenter(self.m.retirer, partent)
+        try:
+            self._retirer_restes(fiche, {p for a in autres.values() for p in a.tous_paquets})
+        except Erreur as e:
+            # Le module est bien parti ; des dépendances en trop ne gênent rien.
+            self.dire(f"  Des dépendances sont restées en place : {e}")
+        for arch in fiche["architectures"]:
+            if not any(arch in a.architectures for a in autres.values()) and \
+                    not any(p.endswith(f":{arch}") for p in self.m.tous_paquets()):
+                tenter(self.m.retirer_architecture, arch)
         self._retirer_depots(fiche)
+
+    def _retirer_restes(self, fiche: dict, voulus: set[str]) -> None:
+        """apt garde un paquet dès qu'un autre le « suggère ». On retire ceux que
+        le module avait amenés, sauf s'ils sont devenus nécessaires ailleurs."""
+        restes = set(fiche["entraines"]) & self.m.tous_paquets()
+        if restes:
+            restes -= self.m.paquets_manuels() | voulus
+        while restes:
+            if set(self.m.simuler_retrait(sorted(restes), orphelins=False)) <= restes:
+                etrangers = sorted(p for p in restes if ":" in p)
+                for groupe in (etrangers, sorted(restes - set(etrangers))):
+                    if groupe:
+                        self.m.retirer(groupe, orphelins=False)
+                return
+            utiles = {p for p in restes
+                      if set(self.m.simuler_retrait([p], orphelins=False)) - restes}
+            if not utiles:
+                return
+            restes -= utiles
 
     def _retirer_depots(self, fiche: dict) -> None:
         for nom in fiche["depots"]:

@@ -56,6 +56,14 @@ class Machine:
                 presents.add(nom)
         return presents
 
+    def tous_paquets(self) -> set[str]:
+        """Tout ce qui est installé, nommé comme le fait apt (« nom » ou « nom:i386 »)."""
+        native = self.lire("dpkg", "--print-architecture").strip()
+        lignes = self.lire("dpkg-query", "-W", "-f",
+                           "${db:Status-Status} ${Package} ${Architecture}\n").splitlines()
+        return {nom if arch in (native, "all") else f"{nom}:{arch}"
+                for etat, nom, arch in (l.split() for l in lignes) if etat == "installed"}
+
     def paquets_manuels(self) -> set[str]:
         return set(self.lire("apt-mark", "showmanual").split())
 
@@ -66,12 +74,19 @@ class Machine:
         absents = [f"{p}-" for p in exclure if p not in self.paquets_installes([p])]
         self.executer(*APT, *cible, "install", *noms, *absents)
 
-    def simuler_retrait(self, noms) -> list[str]:
-        sortie = self.lire("apt-get", "-s", "remove", "--autoremove", *noms)
+    def simuler_retrait(self, noms, orphelins=True) -> list[str]:
+        """Paquets qui partiraient. `orphelins` : y compris ceux devenus inutiles."""
+        option = ["--autoremove"] if orphelins else []
+        sortie = self.lire("apt-get", "-s", "remove", *option, *noms)
         return [l.split()[1] for l in sortie.splitlines() if l.startswith("Remv ")]
 
-    def retirer(self, noms) -> None:
-        self.executer(*APT, "purge", "--autoremove", *noms)
+    def retirer(self, noms, orphelins=True) -> None:
+        options = ["--autoremove"] if orphelins else []
+        # apt croit « essentielles » les bibliothèques de base 32 bits. Elles ne
+        # le sont jamais pour le système lui-même, qui est en 64 bits.
+        if all(":" in n for n in noms):
+            options.append("--allow-remove-essential")
+        self.executer(*APT, "purge", *options, *noms)
 
     def actualiser(self) -> None:
         self.executer(*APT, "update")
@@ -84,6 +99,9 @@ class Machine:
 
     def ajouter_architecture(self, arch: str) -> None:
         self.executer("dpkg", "--add-architecture", arch)
+
+    def retirer_architecture(self, arch: str) -> None:
+        self.executer("dpkg", "--remove-architecture", arch)
 
     def nom_de_code(self) -> str:
         for ligne in self.chemin("/etc/os-release").read_text().splitlines():

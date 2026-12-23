@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>Public</short>
+  <description>Zone par défaut de Socle : tout est bloqué en entrée, sauf l'obtention d'une adresse et la découverte des imprimantes du réseau.</description>
+  <service name="dhcpv6-client"/>
+  <service name="mdns"/>
+  <forward/>
+</zone>

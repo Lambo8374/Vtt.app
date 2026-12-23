@@ -35,6 +35,9 @@ jobs:
       - name: Construction
         run: sudo TRAVAIL=/mnt/socle ./os/construire.sh
 
+      - name: Dernière étape de l'installation
+        run: sudo TRAVAIL=/mnt/socle ./os/tests/essai_finalisation.sh
+
       # Une image qui n'atteint pas le bureau n'est jamais proposée au téléchargement.
       - name: Démarrage en UEFI avec Secure Boot
         run: sudo python3 os/tests/essai_demarrage.py os/sortie/*.iso --uefi --capture uefi.png

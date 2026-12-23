@@ -133,7 +133,7 @@ téléchargement que si elle atteint le bureau en BIOS et en UEFI.
 | `modules/` | Les modules fournis, y compris le noyau et le bureau |
 | `systeme/` | La commande `socle` et le Centre Socle |
 | `demarrage/` | Le menu de la clé USB |
-| `tests/` | Tests du moteur, essai de démarrage |
+| `tests/` | Tests du moteur, essais de démarrage et de fin d'installation |
 
 ## Limites connues
 

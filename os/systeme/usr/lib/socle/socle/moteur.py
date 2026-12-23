@@ -36,11 +36,16 @@ def _existe(p: Path) -> bool:
     return p.is_symlink() or p.exists()
 
 
+def _traces() -> dict:
+    """Ce qu'un module a changé sur le système, pour pouvoir le défaire."""
+    return {"paquets": [], "entraines": [], "remplaces": [], "architectures": [],
+            "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [], "services": [],
+            "groupes": []}
+
+
 def _fiche(m: Module, explicite: bool) -> dict:
     return {"origine": m.origine, "explicite": explicite, "empreinte": m.empreinte(),
-            "date": datetime.now().isoformat(timespec="seconds"), "paquets": [],
-            "entraines": [], "remplaces": [], "architectures": [], "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [],
-            "services": [], "groupes": []}
+            "date": datetime.now().isoformat(timespec="seconds"), **_traces()}
 
 
 class Moteur:
@@ -63,9 +68,12 @@ class Moteur:
         if not p.exists():
             return {"modules": {}}
         try:
-            return json.loads(p.read_text("utf-8"))
+            etat = json.loads(p.read_text("utf-8"))
         except json.JSONDecodeError as e:
             raise Erreur(f"{p} est abîmé ({e}). Rien n'a été modifié.") from None
+        # Une fiche écrite par un Socle plus ancien n'a pas les champs récents.
+        etat["modules"] = {i: {**_traces(), **f} for i, f in etat["modules"].items()}
+        return etat
 
     def _ecrire_etat(self) -> None:
         p = self.m.chemin(ETAT)

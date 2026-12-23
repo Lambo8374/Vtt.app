@@ -408,6 +408,17 @@ class AjoutRetrait(Base):
         m.retirer(["a"])
         self.assertTrue(depot.exists())
 
+    def test_fiche_d_une_version_plus_ancienne(self):
+        self.module("m", paquets("vlc"))
+        self.moteur().ajouter(["m"])
+        p = self.machine.racine / "var/lib/socle/etat.json"
+        etat = json.loads(p.read_text())
+        for champ in ("entraines", "remplaces", "architectures"):
+            del etat["modules"]["m"][champ]
+        p.write_text(json.dumps(etat))
+        self.moteur().retirer(["m"])
+        self.assertNotIn("vlc", self.machine.presents)
+
     def test_noyau_en_marche_conserve(self):
         self.module("noyau", '[paquets]\nretroportages = ["linux-image-amd64"]')
         self.machine.amene = {"linux-image-amd64": ["linux-image-7.3.4-amd64", "outil"]}

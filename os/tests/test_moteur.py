@@ -14,7 +14,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "systeme/usr/lib/socle"))
 
-from socle.machine import Machine, version_stable  # noqa: E402
+from socle.machine import Machine, points_en_trop, version_stable  # noqa: E402
 from socle.modele import Erreur, lire_module  # noqa: E402
 from socle.moteur import LOCAUX, OFFICIELS, TIERS, Moteur  # noqa: E402
 
@@ -107,6 +107,9 @@ class FausseMachine(Machine):
     def point_de_restauration(self, raison):
         self.journal.append(("point", raison))
         return True
+
+    def oublier_vieux_points(self):
+        self.journal.append(("oublier",))
 
 
 class Base(unittest.TestCase):
@@ -360,6 +363,26 @@ class AjoutRetrait(Base):
         with self.assertRaisesRegex(Erreur, "rien n'a été modifié"):
             self.moteur().ajouter(["m"])
         self.assertNotIn("vlc", self.machine.presents)
+
+    def test_vieux_points_oublies_mais_pas_ceux_de_l_utilisateur(self):
+        entete = "Num     Name                 Tags  Description\n" + "-" * 78 + "\n"
+        a_moi = "0    >  2026-01-01_08-00-00  O     avant les vacances\n" \
+                "1    >  2026-01-01_09-00-00  O     Before restoring '2026-01-01'\n" \
+                "2    >  2026-01-01_10-00-00  O D   Socle : renommé et daté\n"
+        socle = "".join(f"{i}    >  2026-02-{i:02}_10-00-00  O     Socle : avant ajout de x\n"
+                        for i in range(3, 15))
+        self.assertEqual(points_en_trop(entete + a_moi + socle),
+                         ["2026-02-03_10-00-00", "2026-02-04_10-00-00"])
+        self.assertEqual(points_en_trop(entete + a_moi), [])
+
+    def test_vieux_point_ineffacable_ne_bloque_rien(self):
+        self.module("m", paquets("vlc"))
+
+        def oublier():
+            raise Erreur("occupé")
+        self.machine.oublier_vieux_points = oublier
+        self.moteur().ajouter(["m"])
+        self.assertIn("vlc", self.machine.presents)
 
     def test_retroportages(self):
         self.module("m", '[paquets]\nretroportages = ["linux-image-amd64"]')

@@ -54,7 +54,8 @@ sudo socle maj                     # système et modules
 ```
 
 Avant chaque changement, Socle crée un point de restauration (sur disque Btrfs,
-le choix par défaut de l'installateur). Si un ajout échoue, il est annulé.
+le choix par défaut de l'installateur) et garde les dix derniers. `Timeshift`, dans
+le menu, permet d'y revenir. Si un ajout échoue, il est annulé.
 
 Pour reproduire une machine sur une autre :
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import pwd
+import re
 import subprocess
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from .modele import Erreur
 
 ENV = {"DEBIAN_FRONTEND": "noninteractive", "APT_LISTCHANGES_FRONTEND": "none",
        "NEEDRESTART_MODE": "a"}
+POINTS_GARDES = 10
 # Une mise à jour automatique peut tenir le verrou d'apt : on patiente.
 APT = ["apt-get", "-q", "-y", "-o", "DPkg::Lock::Timeout=300",
        "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
@@ -28,6 +30,13 @@ def version_stable(madison: str) -> str | None:
                 and champs[2].endswith("Packages"):
             return champs[1]
     return None
+
+
+def points_en_trop(liste: str) -> list[str]:
+    """Points créés par Socle au-delà des plus récents. Ceux de l'utilisateur n'en
+    sont jamais : « 0  >  2026-12-23_22-19-31  O  Socle : avant ajout de jeux »."""
+    noms = re.findall(r"^\s*\d+\s+>?\s*(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d)\s+O\s+Socle : ", liste, re.M)
+    return sorted(noms)[:-POINTS_GARDES]
 
 
 class Machine:
@@ -199,3 +208,8 @@ class Machine:
         self.executer("timeshift", "--create", "--btrfs", "--snapshot-device", volume,
                       "--comments", raison, "--scripted")
         return True
+
+    def oublier_vieux_points(self) -> None:
+        """Chaque point retient les anciens fichiers : sans limite, le disque se remplit."""
+        for nom in points_en_trop(self.lire("timeshift", "--list")):
+            self.executer("timeshift", "--delete", "--snapshot", nom, "--scripted")

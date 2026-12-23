@@ -486,11 +486,16 @@ class Moteur:
 
     def _point(self, raison: str) -> None:
         try:
-            if self.m.point_de_restauration(f"Socle : {raison}"):
-                self.dire("Point de restauration créé")
+            if not self.m.point_de_restauration(f"Socle : {raison}"):
+                return
+            self.dire("Point de restauration créé")
         except Erreur as e:
             # Continuer sans filet serait trahir ce qu'on promet.
             raise Erreur(f"Point de restauration impossible, rien n'a été modifié : {e}") from None
+        try:
+            self.m.oublier_vieux_points()
+        except Erreur as e:
+            self.dire(f"  D'anciens points de restauration restent en place : {e}")
 
     # --- profils ----------------------------------------------------------
     def exporter(self) -> str:

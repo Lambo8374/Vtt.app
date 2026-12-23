@@ -4,3 +4,5 @@ categorie = "Système"
 
 [paquets]
 debian = ["timeshift"]
+# Timeshift entraîne cron, qui recommande un serveur de courriel.
+exclure = ["exim4-daemon-light", "exim4-base", "exim4-config", "bsd-mailx"]

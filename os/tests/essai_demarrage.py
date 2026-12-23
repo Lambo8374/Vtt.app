@@ -76,12 +76,12 @@ def est_le_bureau(ppm):
 
 
 def qemu(iso, uefi, dossier, disque=None):
-    cmd = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-m", "4096", "-smp", "4",
+    cmd = ["qemu-system-x86_64", "-machine", f"q35,smm={'on' if uefi else 'off'}", "-m", "4096", "-smp", "4",
            "-display", "none", "-device", "virtio-vga,xres=1280,yres=800",
            "-usb", "-device", "usb-tablet", "-nic", "user,model=virtio-net-pci",
            "-qmp", f"unix:{dossier}/qmp,server=on,wait=off", "-serial", f"file:{dossier}/serie.log"]
     cmd += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else \
-        ["-accel", "tcg,thread=multi", "-cpu", "max"]
+        ["-accel", "tcg,thread=multi", "-cpu", "Westmere"]   # « max » fait planter QEMU 8.2
     if iso:
         cmd += ["-drive", f"file={iso},format=raw,if=none,id=cle,readonly=on",
                 "-device", "usb-ehci", "-device", "usb-storage,drive=cle,bootindex=1"]

@@ -19,9 +19,10 @@ debian = [
   "hunspell-fr", "xwayland", "qt6-wayland",
 ]
 # 700 Mo de polices rares, de compilateurs et de reconnaissance vocale que
-# Debian ajoute par défaut.
+# Debian ajoute par défaut, et l'accueil de KDE, qui recouvrirait celui de Socle.
 exclure = ["fonts-noto", "fonts-noto-extra", "fonts-noto-ui-extra", "fonts-noto-cjk-extra",
-           "dpkg-dev", "build-essential", "pocketsphinx-en-us", "cryfs"]
+           "dpkg-dev", "build-essential", "pocketsphinx-en-us", "cryfs",
+           "plasma-welcome"]
 
 [services]
 activer = ["sddm.service"]

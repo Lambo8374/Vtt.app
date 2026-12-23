@@ -31,6 +31,7 @@ class FausseMachine(Machine):
         self.amene = {}               # paquet -> dépendances installées avec lui
         self.actifs, self.apps, self.journal = set(), set(), []
         self.arch = set()
+        self.recents = set()          # paquets passés en version rétroportée
 
     def executer(self, *cmd, env=None):
         self.journal.append(cmd)
@@ -43,11 +44,18 @@ class FausseMachine(Machine):
 
     def installer(self, noms, suite=None, exclure=()):
         self.journal.append(("installer", suite, *noms, *(f"{p}-" for p in exclure)))
+        self.recents |= set(noms) if suite else set()
         for n in noms:
             if n in self.casse:
                 raise Erreur(f"paquet {n} introuvable")
             self.presents |= {n, *self.amene.get(n, ())}
             self.manuels.add(n)
+
+    def versions(self, noms):
+        return {n: "7" if n in self.recents else "6" for n in noms if n in self.presents}
+
+    def revenir_a_stable(self, noms):
+        self.recents -= set(noms)
 
     def tous_paquets(self):
         return set(self.presents)
@@ -357,6 +365,27 @@ class AjoutRetrait(Base):
                       self.lire("etc/apt/sources.list.d/retroportages.sources"))
         self.assertIn(("installer", "trixie-backports", "linux-image-amd64"),
                       self.machine.journal)
+
+    def test_retroportage_remplace_puis_rend_la_version_stable(self):
+        self.machine.presents.add("linux-image-amd64")
+        self.module("noyau", '[paquets]\nretroportages = ["linux-image-amd64"]')
+        m = self.moteur()
+        m.ajouter(["noyau"])
+        self.assertEqual(self.machine.recents, {"linux-image-amd64"})
+        m.retirer(["noyau"])
+        self.assertEqual(self.machine.recents, set())
+        self.assertIn("linux-image-amd64", self.machine.presents)
+
+    def test_echec_reprend_aussi_les_dependances(self):
+        self.module("a", 'requiert = ["b", "c"]\n' + paquets("absent"))
+        self.module("b", paquets("vlc"))
+        self.module("c", paquets("git"))
+        self.machine.casse = {"absent"}
+        m = self.moteur()
+        with self.assertRaises(Erreur):
+            m.ajouter(["a", "c"])
+        self.assertEqual(m.ids, {"c"})      # demandé explicitement : il reste
+        self.assertEqual(self.machine.presents, {"bash", "git"})
 
     def test_paquets_recommandes_ecartes(self):
         self.module("m", '[paquets]\ndebian = ["kde"]\nexclure = ["polices-en-trop"]')

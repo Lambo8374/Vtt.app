@@ -37,7 +37,7 @@ def _existe(p: Path) -> bool:
 def _fiche(m: Module, explicite: bool) -> dict:
     return {"origine": m.origine, "explicite": explicite, "empreinte": m.empreinte(),
             "date": datetime.now().isoformat(timespec="seconds"), "paquets": [],
-            "entraines": [], "architectures": [], "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [],
+            "entraines": [], "remplaces": [], "architectures": [], "flatpaks": [], "fichiers": {}, "dossiers": [], "depots": [],
             "services": [], "groupes": []}
 
 
@@ -116,6 +116,7 @@ class Moteur:
             if not plan:
                 return []
             self._point("avant ajout de " + ", ".join(m.id for m in plan))
+            dependances = []     # amenées par cette opération, à reprendre si elle échoue
             for i, m in enumerate(plan, 1):
                 self.dire(f"[{i}/{len(plan)}] Ajout de « {m.nom} »")
                 fiche = _fiche(m, m.id in demandes)
@@ -126,7 +127,13 @@ class Moteur:
                     self.dire(f"Annulation de « {m.nom} »")
                     self._defaire(m, fiche, tolerant=True)
                     self._oublier(m.id)
+                    for d in reversed(dependances):
+                        if not any(couvre(d, b, x) for x in self.installes() for b in x.requiert):
+                            self._defaire(d, self.etat["modules"][d.id], tolerant=True)
+                            self._oublier(d.id)
                     raise Erreur(f"« {m.nom} » n'a pas été ajouté : {e}") from None
+                if m.id not in demandes:
+                    dependances.append(m)
             return [m.id for m in plan]
 
     def _enregistrer(self, m: Module, fiche: dict) -> None:
@@ -164,16 +171,16 @@ class Moteur:
         if m.tous_paquets and (actualiser or not self.m.construction):
             self.m.actualiser()
 
-        for noms, suite in ((m.paquets, None),
-                            (m.retroportages, self._suite_retroportages(m))):
-            manquants = [p for p in noms if p not in self.m.paquets_installes(noms)]
-            if manquants:
-                avant = self.m.tous_paquets()
-                fiche["paquets"] += manquants
-                try:
-                    self.m.installer(manquants, suite, m.exclure)
-                finally:
-                    fiche["entraines"] += sorted(self.m.tous_paquets() - avant - set(manquants))
+        presents = self.m.paquets_installes(m.tous_paquets)
+        self._installer(fiche, [p for p in m.paquets if p not in presents], None, m)
+        if m.retroportages:
+            # Même déjà présents : c'est leur version récente qu'on veut.
+            avant = self.m.versions(m.retroportages)
+            self._installer(fiche, list(m.retroportages),
+                            f"{self.m.nom_de_code()}-backports", m)
+            apres = self.m.versions(m.retroportages)
+            fiche["remplaces"] += [p for p in avant if avant[p] != apres.get(p)
+                                   and p not in fiche["paquets"] + fiche["remplaces"]]
 
         self._poser_fichiers(m, fiche)
 
@@ -194,8 +201,16 @@ class Moteur:
             self.m.script(script, m.id)
         self._enregistrer(m, fiche)
 
-    def _suite_retroportages(self, m: Module) -> str | None:
-        return f"{self.m.nom_de_code()}-backports" if m.retroportages else None
+    def _installer(self, fiche: dict, noms: list[str], suite: str | None, m: Module) -> None:
+        if not noms:
+            return
+        avant = self.m.tous_paquets()
+        nouveaux = [p for p in noms if p not in self.m.paquets_installes(noms)]
+        fiche["paquets"] += nouveaux
+        try:
+            self.m.installer(noms, suite, m.exclure)
+        finally:
+            fiche["entraines"] += sorted(self.m.tous_paquets() - avant - set(nouveaux))
 
     def _activer_retroportages(self) -> bool:
         p = self.m.chemin("/etc/apt/sources.list.d/retroportages.sources")
@@ -371,6 +386,10 @@ class Moteur:
             else:
                 partent.append(p)
         partent = [p for p in partent if p in self.m.paquets_installes(partent)]
+        remplaces = [p for p in fiche["remplaces"]
+                     if not any(p in a.retroportages for a in autres.values())]
+        if remplaces:
+            tenter(self.m.revenir_a_stable, remplaces)
         if partent:
             tenter(self.m.retirer, partent)
         try:

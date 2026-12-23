@@ -74,6 +74,15 @@ class Machine:
         absents = [f"{p}-" for p in exclure if p not in self.paquets_installes([p])]
         self.executer(*APT, *cible, "install", *noms, *absents)
 
+    def versions(self, noms) -> dict[str, str]:
+        r = subprocess.run(["dpkg-query", "-W", "-f", "${Package} ${Version}\n", *noms],
+                           text=True, capture_output=True)
+        return dict(l.split(" ", 1) for l in r.stdout.splitlines() if not l.endswith(" "))
+
+    def revenir_a_stable(self, noms) -> None:
+        self.executer(*APT, "install", "--allow-downgrades",
+                      *(f"{n}/{self.nom_de_code()}" for n in noms))
+
     def simuler_retrait(self, noms, orphelins=True) -> list[str]:
         """Paquets qui partiraient. `orphelins` : y compris ceux devenus inutiles."""
         option = ["--autoremove"] if orphelins else []

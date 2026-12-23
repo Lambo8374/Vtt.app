@@ -182,11 +182,19 @@ class Centre(QMainWindow):
         self.processus = p
         self.liste.widget().setEnabled(False)
         self.maj.setEnabled(False)
+        self.reste = b""
         p.start("pkexec", [SOCLE, *args])
 
     def lire(self) -> None:
-        texte = bytes(self.processus.readAllStandardOutput()).decode("utf-8", "replace")
-        self.journal.appendPlainText(texte.rstrip("\n"))
+        # Un paquet de données peut couper une ligne, ou une lettre accentuée.
+        self.reste += bytes(self.processus.readAllStandardOutput())
+        *lignes, self.reste = self.reste.replace(b"\r", b"\n").split(b"\n")
+        self.ecrire(lignes)
+
+    def ecrire(self, lignes: list[bytes]) -> None:
+        for ligne in lignes:
+            if ligne.strip():
+                self.journal.appendPlainText(ligne.decode("utf-8", "replace"))
 
     def rate(self, erreur) -> None:
         if erreur == QProcess.ProcessError.FailedToStart:
@@ -194,6 +202,7 @@ class Centre(QMainWindow):
             self.fini(1)
 
     def fini(self, code: int, *_) -> None:
+        self.ecrire([self.reste])
         self.processus = None
         self.barre.hide()
         self.maj.setEnabled(True)

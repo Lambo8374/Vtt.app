@@ -24,7 +24,7 @@ Presentation {
             horizontalAlignment: Text.AlignHCenter
             font.pointSize: 16
             color: "#16303f"
-            text: "Copie du système en cours. Le Centre Socle s'ouvrira au premier démarrage pour choisir tes modules."
+            text: "À la fin, retire la clé USB pendant le redémarrage : sinon le PC risque de repartir dessus. Le Centre Socle s'ouvrira ensuite pour choisir tes modules."
         }
     }
     Slide {

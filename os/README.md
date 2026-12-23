@@ -16,13 +16,16 @@ de fabrication.
 Il faut une clé USB de 4 Go ou plus, **qui sera effacée**.
 
 1. Télécharger l'image : onglet `Actions` du dépôt → `Image Socle` → dernière
-   exécution verte → `socle-iso`, puis décompresser le fichier `.zip`.
+   exécution verte → `socle-iso`, en étant connecté à GitHub. Décompresser le
+   fichier `.zip`.
 2. Écrire l'`.iso` sur la clé avec [Rufus](https://rufus.ie) (mode « Image DD »)
    ou [balenaEtcher](https://etcher.balena.io).
 3. Démarrer le PC sur la clé (touche `F12`, `F9`, `F8` ou `Échap` à l'allumage,
    selon la marque).
 4. Essayer le Wi-Fi, le son et l'écran. À ce stade rien n'est écrit sur le PC.
 5. Cliquer sur `Installer sur ce PC`.
+6. À la fin, retirer la clé pendant le redémarrage, sinon le PC risque de repartir
+   dessus.
 
 Pour garder Windows à côté : le sauvegarder, suspendre BitLocker, désactiver le
 démarrage rapide de Windows, puis choisir `Installer à côté` dans l'installateur.

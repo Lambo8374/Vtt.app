@@ -1,0 +1,9 @@
+# Une mise en veille pendant l'installation la casserait.
+[AC][Display]
+TurnOffDisplayWhenIdle=false
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+[Battery][Display]
+TurnOffDisplayWhenIdle=false
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0

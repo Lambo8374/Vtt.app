@@ -1,0 +1,5 @@
+# Session d'essai : personne n'en connaît le mot de passe, et un verrouillage
+# pendant l'installation laisserait l'utilisateur dehors.
+[Daemon]
+Autolock=false
+LockOnResume=false

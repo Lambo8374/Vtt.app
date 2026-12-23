@@ -1,5 +1,7 @@
 #!/bin/sh
 # L'installateur tourne en administrateur : il lui faut l'accès à l'écran.
+# Capot fermé ou veille demandée : on attend la fin de l'installation.
 xhost +si:localuser:root >/dev/null
-sudo -E env QT_QPA_PLATFORM=xcb calamares
+sudo -E systemd-inhibit --what=sleep:idle:handle-lid-switch --who=Socle --why=Installation \
+  env QT_QPA_PLATFORM=xcb calamares
 xhost -si:localuser:root >/dev/null
